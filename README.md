@@ -8,10 +8,22 @@
 apps/web          浏览器 UI(只依赖 @dchat/core 的抽象接口)
 packages/core     消息模型 + Transport 接口 + ChatClient(业务无关)
 packages/transport-webrtc   WebRTC 全连接网格传输(可替换实现)
-apps/signaling    信令中继 + 静态托管(Node + ws,看不到聊天内容)
+apps/signaling    信令中继 + 静态托管 + 登录认证(Node + ws,看不到聊天内容)
 ```
 
 `Transport` 接口是整个系统的可插拔接缝:后续可新增 `transport-libp2p`、`transport-nostr` 等实现,上层代码零改动。
+
+## 登录方式
+
+| 方式 | 说明 | 启用条件 |
+|---|---|---|
+| 游客 | 昵称即用,无账号 | 默认 |
+| 手机验证码 | 6 位码,5 分钟有效,一次性 | 默认(开发模式验证码输出到控制台,响应附带 `dev_code`) |
+| 邮箱验证码 | 同上 | 同上 |
+| GitHub OAuth | 身份 = GitHub 用户 ID | 配置 `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET` |
+| 微信 OAuth | 身份 = 微信 openid | 配置 `WECHAT_APP_ID` / `WECHAT_APP_SECRET`(需微信开放平台网站应用) |
+
+登录成功后服务端签发 HMAC token(7 天),进入房间时携带;信令服务器验证 token 后以登录身份为准,拒绝伪造 token。生产接入短信/邮件服务商在 `apps/signaling/src/auth.ts` 的 `issueCode` 驱动点扩展。
 
 ## 运行
 

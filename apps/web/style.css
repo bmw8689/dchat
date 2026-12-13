@@ -129,3 +129,51 @@ button {
   border-top: 1px solid var(--border);
 }
 #send-form input { flex: 1; }
+
+/* login methods */
+.tabs {
+  display: flex;
+  gap: 4px;
+  border-bottom: 1px solid var(--border);
+  margin-top: 8px;
+}
+.tab {
+  background: transparent;
+  color: var(--muted);
+  border: none;
+  border-radius: 0;
+  padding: 8px 14px;
+  font-size: 14px;
+  border-bottom: 2px solid transparent;
+}
+.tab.active {
+  color: var(--brand);
+  border-bottom-color: var(--brand);
+  font-weight: 600;
+}
+.login-form { display: grid; gap: 12px; margin-top: 16px; }
+.login-form label { display: grid; gap: 4px; font-size: 13px; color: var(--muted); }
+.code-row { display: flex; gap: 8px; }
+.code-row input { flex: 1; }
+.code-row button { padding: 0 12px; font-size: 13px; white-space: nowrap; }
+.oauth { align-items: start; }
+.oauth-btn {
+  display: inline-block;
+  padding: 10px 16px;
+  border-radius: 8px;
+  background: var(--brand);
+  color: #fff;
+  text-decoration: none;
+}
+#auth-status {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--brand-soft);
+  border-radius: 8px;
+  padding: 10px 14px;
+  margin-top: 8px;
+}
+#logout-btn { background: transparent; color: var(--muted); border: 1px solid var(--border); font-size: 13px; padding: 4px 10px; }
+#auth-feedback:not(:empty) { color: var(--brand); }
+

@@ -6,7 +6,7 @@ export type RTCSignal =
   | { kind: "ice"; candidate: RTCIceCandidateInit };
 
 export type SignalEnvelope =
-  | { type: "join"; room: string; peer: PeerInfo }
+  | { type: "join"; room: string; peer: PeerInfo; token?: string }
   | { type: "leave" }
   | { type: "peers"; peers: PeerInfo[] }
   | { type: "peer-joined"; peer: PeerInfo }

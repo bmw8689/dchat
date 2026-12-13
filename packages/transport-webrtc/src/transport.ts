@@ -13,6 +13,8 @@ export interface WebRTCTransportOptions {
   signalingUrl?: string;
   /** ICE servers; add a TURN server for production NAT traversal. */
   iceServers?: RTCIceServer[];
+  /** Signed auth token from a login method; server trusts its identity. */
+  authToken?: string;
 }
 
 interface PeerLink {
@@ -55,7 +57,7 @@ export class WebRTCTransport implements Transport {
     signaling.onMessage((msg) => void this.onSignal(msg));
     this.setStatus("connecting");
     await signaling.open();
-    signaling.send({ type: "join", room, peer: self });
+    signaling.send({ type: "join", room, peer: self, token: this.options.authToken });
   }
 
   async broadcast(message: ChatMessage): Promise<void> {

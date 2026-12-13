@@ -18,7 +18,7 @@ npm run dev     # 构建前端并启动信令服务器 http://localhost:8787
 |---|---|---|
 | `packages/core` | 消息模型、`Transport` 接口、`ChatClient` | 不依赖任何具体传输实现 |
 | `packages/transport-*` | 传输层(WebRTC / 未来的 libp2p、Nostr) | 只实现 `@dchat/core` 的 `Transport` 接口 |
-| `apps/signaling` | 信令中继 + 静态托管 | 只转发 SDP/ICE,不得接触聊天内容 |
+| `apps/signaling` | 信令中继 + 静态托管 + 登录认证(`/api/auth/*`) | 只转发 SDP/ICE,不得接触聊天内容 |
 | `apps/web` | 浏览器 UI | 只依赖 `@dchat/core` 抽象,不直接 import 具体 transport 之外的实现细节 |
 
 **核心约定:`Transport` 接口是唯一可插拔接缝。** 新增传输方式 = 新建 `packages/transport-xxx` 包并实现该接口,禁止改动 `core` 的业务逻辑来适配某个传输。
