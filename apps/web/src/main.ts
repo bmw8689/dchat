@@ -66,7 +66,7 @@ function renderAuth(): void {
   }
 }
 
-let currentMethod = "guest";
+let currentMethod = "account";
 
 $("login-tabs").addEventListener("click", (ev) => {
   const tab = (ev.target as HTMLElement).closest<HTMLElement>(".tab");
@@ -119,6 +119,25 @@ async function verifyLogin(channel: "phone" | "email"): Promise<void> {
 
 $("phone-send").addEventListener("click", () => void sendCode("phone"));
 $("email-send").addEventListener("click", () => void sendCode("email"));
+
+async function accountAuth(route: "login" | "register"): Promise<void> {
+  const res = await api<{ token?: string; identity?: Identity; error?: string }>(`/api/auth/${route}`, {
+    method: "POST",
+    body: JSON.stringify({
+      username: input("acct-username").value,
+      password: input("acct-password").value,
+    }),
+  });
+  if (!res.token || !res.identity) return feedback(`${route === "register" ? "注册" : "登录"}失败:${res.error}`);
+  setSession(res.token, res.identity);
+  feedback(route === "register" ? "注册成功,已自动登录" : "");
+}
+
+$<HTMLFormElement>("login-account").addEventListener("submit", (ev) => {
+  ev.preventDefault();
+  void accountAuth("login");
+});
+$("register-btn").addEventListener("click", () => void accountAuth("register"));
 $("login-phone").addEventListener("submit", (ev) => {
   ev.preventDefault();
   void verifyLogin("phone");
@@ -179,7 +198,10 @@ joinForm.addEventListener("submit", (ev) => {
   room = input("room-input").value.trim();
   if (!room) return;
   const guestName = input("guest-name").value.trim();
-  if (!identity && currentMethod === "guest" && !guestName) return feedback("请填写昵称,或选择其他登录方式");
+  if (!identity) {
+    if (currentMethod === "guest" && !guestName) return feedback("请填写昵称,或先注册登录账号");
+    if (currentMethod !== "guest") return feedback("请先完成登录,或切到「游客」直接聊天");
+  }
 
   const self: PeerInfo = identity
     ? { id: identity.id, name: identity.name }

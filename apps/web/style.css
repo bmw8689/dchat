@@ -175,5 +175,6 @@ button {
   margin-top: 8px;
 }
 #logout-btn { background: transparent; color: var(--muted); border: 1px solid var(--border); font-size: 13px; padding: 4px 10px; }
+button.secondary { background: transparent; color: var(--brand); border: 1px solid var(--brand); }
 #auth-feedback:not(:empty) { color: var(--brand); }
 

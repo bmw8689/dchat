@@ -18,14 +18,24 @@
       </div>
 
       <nav id="login-tabs" class="tabs">
-        <button type="button" class="tab active" data-method="guest">游客</button>
+        <button type="button" class="tab active" data-method="account">账号</button>
+        <button type="button" class="tab" data-method="guest">游客</button>
         <button type="button" class="tab" data-method="phone">手机</button>
         <button type="button" class="tab" data-method="email">邮箱</button>
         <button type="button" class="tab" data-method="github">GitHub</button>
         <button type="button" class="tab" data-method="wechat">微信</button>
       </nav>
 
-      <form id="login-guest" class="login-form">
+      <form id="login-account" class="login-form">
+        <label>用户名 <input id="acct-username" maxlength="24" required placeholder="2-24 位,字母数字下划线连字符" autocomplete="username" /></label>
+        <label>密码 <input id="acct-password" type="password" minlength="8" required placeholder="至少 8 位" autocomplete="current-password" /></label>
+        <span class="code-row">
+          <button type="submit">登录</button>
+          <button id="register-btn" type="button" class="secondary">注册</button>
+        </span>
+      </form>
+
+      <form id="login-guest" class="login-form" hidden>
         <label>昵称 <input id="guest-name" maxlength="24" required placeholder="你的名字" /></label>
       </form>
 

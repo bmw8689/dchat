@@ -7,9 +7,11 @@ import {
   createToken,
   identityFrom,
   issueCode,
+  loginAccount,
   oauthExchangeGitHub,
   oauthExchangeWechat,
   oauthStartUrl,
+  registerAccount,
   verifyCode,
   verifyToken,
   consumeOAuthState,
@@ -74,6 +76,15 @@ function publicOrigin(req: http.IncomingMessage): string {
 
 async function handleAuth(req: http.IncomingMessage, res: http.ServerResponse, url: URL): Promise<boolean> {
   const route = url.pathname;
+
+  if ((route === "/api/auth/register" || route === "/api/auth/login") && req.method === "POST") {
+    const body = await readBody(req);
+    const result = route.endsWith("register")
+      ? registerAccount(body.username ?? "", body.password ?? "")
+      : loginAccount(body.username ?? "", body.password ?? "");
+    if (!result.ok || !result.identity) return json(res, 400, { error: result.error }), true;
+    return json(res, 200, { token: createToken(result.identity), identity: result.identity }), true;
+  }
 
   if (route === "/api/auth/code" && req.method === "POST") {
     const body = await readBody(req);

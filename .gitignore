@@ -1,4 +1,5 @@
 node_modules/
 apps/web/dist/
+apps/signaling/data/
 *.log
 .DS_Store

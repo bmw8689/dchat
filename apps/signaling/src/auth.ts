@@ -1,6 +1,10 @@
 import crypto from "node:crypto";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 
 // Auth layer: pluggable login methods behind one identity model.
+//   - account: username + password (scrypt hash, stored in a JSON file)
 //   - phone / email: 6-digit verification code (dev: printed to console)
 //   - github / wechat: standard OAuth2 web flow (enabled via env vars)
 //   - guest: no auth, nickname only
@@ -8,7 +12,7 @@ import crypto from "node:crypto";
 // joining a room. Identity id is stable per account so peers recognize
 // the same user across sessions.
 
-export type LoginMethod = "guest" | "phone" | "email" | "github" | "wechat";
+export type LoginMethod = "guest" | "account" | "phone" | "email" | "github" | "wechat";
 
 export interface Identity {
   id: string;
@@ -22,6 +26,95 @@ const MAX_CODE_ATTEMPTS = 5;
 
 const secret =
   process.env.AUTH_SECRET ?? crypto.createHash("sha256").update("dchat-dev-secret").digest("hex");
+
+// ---------- username + password accounts ----------
+
+interface AccountRecord {
+  salt: string;
+  hash: string;
+  createdAt: number;
+  failedAttempts: number;
+  lockedUntil: number;
+}
+
+const dataFile =
+  process.env.AUTH_DATA_FILE ??
+  path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "data", "users.json");
+
+const accounts = new Map<string, AccountRecord>(loadAccounts());
+
+function loadAccounts(): Iterable<[string, AccountRecord]> {
+  try {
+    return Object.entries(JSON.parse(fs.readFileSync(dataFile, "utf8")) as Record<string, AccountRecord>);
+  } catch {
+    return [];
+  }
+}
+
+let saveTimer: ReturnType<typeof setTimeout> | null = null;
+function scheduleSave(): void {
+  if (saveTimer) return;
+  saveTimer = setTimeout(() => {
+    saveTimer = null;
+    try {
+      fs.mkdirSync(path.dirname(dataFile), { recursive: true });
+      fs.writeFileSync(dataFile, JSON.stringify(Object.fromEntries(accounts)));
+    } catch (err) {
+      console.error("[auth] failed to persist accounts:", err);
+    }
+  }, 200);
+}
+
+const USERNAME_RE = /^[\p{L}\p{N}_-]{2,24}$/u;
+
+export function isValidUsername(name: string): boolean {
+  return USERNAME_RE.test(name);
+}
+
+function hashPassword(password: string, salt: string): string {
+  return crypto.scryptSync(password, salt, 32).toString("hex");
+}
+
+export function registerAccount(
+  username: string,
+  password: string
+): { ok: boolean; error?: string; identity?: Identity } {
+  const name = username.trim();
+  if (!isValidUsername(name)) return { ok: false, error: "用户名需为 2-24 位字母、数字、下划线或连字符" };
+  if (password.length < 8) return { ok: false, error: "密码至少 8 位" };
+  const key = name.toLowerCase();
+  if (accounts.has(key)) return { ok: false, error: "用户名已存在" };
+  const salt = crypto.randomBytes(16).toString("hex");
+  accounts.set(key, { salt, hash: hashPassword(password, salt), createdAt: Date.now(), failedAttempts: 0, lockedUntil: 0 });
+  scheduleSave();
+  return { ok: true, identity: accountIdentity(name) };
+}
+
+export function loginAccount(
+  username: string,
+  password: string
+): { ok: boolean; error?: string; identity?: Identity } {
+  const key = username.trim().toLowerCase();
+  const record = accounts.get(key);
+  if (!record) return { ok: false, error: "用户名或密码错误" };
+  if (record.lockedUntil > Date.now()) return { ok: false, error: "尝试过多,请稍后再试" };
+  const candidate = Buffer.from(record.hash, "hex");
+  const provided = crypto.scryptSync(password, record.salt, 32);
+  if (!crypto.timingSafeEqual(candidate, provided)) {
+    record.failedAttempts += 1;
+    if (record.failedAttempts >= 10) record.lockedUntil = Date.now() + 15 * 60_000;
+    scheduleSave();
+    return { ok: false, error: "用户名或密码错误" };
+  }
+  record.failedAttempts = 0;
+  scheduleSave();
+  return { ok: true, identity: accountIdentity(username.trim()) };
+}
+
+function accountIdentity(name: string): Identity {
+  const stable = crypto.createHash("sha256").update(`account:${name.toLowerCase()}`).digest("hex");
+  return { id: `acct-${stable.slice(0, 16)}`, name, method: "account" };
+}
 
 // ---------- verification codes ----------
 
