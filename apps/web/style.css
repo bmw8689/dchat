@@ -179,6 +179,24 @@ button.secondary { background: transparent; color: var(--brand); border: 1px sol
 #auth-feedback:not(:empty) { color: var(--brand); }
 
 /* donation modal */
+.tip-float {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: none;
+  background: #2ea44f;
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  z-index: 9;
+  transition: transform 0.15s ease;
+}
+.tip-float:hover { transform: scale(1.1); }
 .ghost-link {
   background: transparent;
   border: none;
