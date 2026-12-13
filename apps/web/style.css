@@ -178,3 +178,50 @@ button {
 button.secondary { background: transparent; color: var(--brand); border: 1px solid var(--brand); }
 #auth-feedback:not(:empty) { color: var(--brand); }
 
+/* donation modal */
+.ghost-link {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  font-size: 13px;
+  padding: 4px 8px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.modal {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+.modal[hidden] { display: none; }
+.modal-card {
+  position: relative;
+  background: var(--panel, #fff);
+  border-radius: 14px;
+  padding: 24px;
+  max-width: 340px;
+  width: calc(100% - 40px);
+  text-align: center;
+}
+.modal-card h2 { margin: 0 0 12px; font-size: 18px; }
+.modal-card img {
+  width: 240px;
+  max-width: 100%;
+  border-radius: 8px;
+}
+.modal-close {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  background: transparent;
+  border: none;
+  font-size: 22px;
+  color: var(--muted);
+  padding: 0 6px;
+}
+
+

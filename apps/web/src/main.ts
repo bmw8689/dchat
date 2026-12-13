@@ -243,5 +243,24 @@ $("leave-btn").addEventListener("click", () => {
   joinPanel.hidden = false;
 });
 
+// ---------- donations ----------
+
+const tipModal = $("tip-modal");
+for (const trigger of document.querySelectorAll(".tip-trigger")) {
+  trigger.addEventListener("click", () => {
+    tipModal.hidden = false;
+  });
+}
+$("tip-close").addEventListener("click", () => {
+  tipModal.hidden = true;
+});
+tipModal.addEventListener("click", (ev) => {
+  if (ev.target === tipModal) tipModal.hidden = true;
+});
+$("tip-qr").addEventListener("error", () => {
+  ($("tip-qr") as HTMLImageElement).style.display = "none";
+  $("tip-note").hidden = false;
+});
+
 void restoreSession();
 renderAuth();
