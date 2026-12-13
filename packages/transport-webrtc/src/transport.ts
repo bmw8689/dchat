@@ -119,6 +119,9 @@ export class WebRTCTransport implements Transport {
   private createLink(info: PeerInfo, polite: boolean): PeerLink {
     const pc = new RTCPeerConnection({
       iceServers: this.options.iceServers ?? [
+        // Domestic STUN first: Google's STUN is unreachable in mainland
+        // China and stalls ICE gathering for 10-30s.
+        { urls: ["stun:stun.qq.com:3478", "stun:stun.miwifi.com:3478"] },
         { urls: "stun:stun.l.google.com:19302" },
       ],
     });
