@@ -36,7 +36,15 @@ npm run dev          # 构建前端并启动服务
 
 ## 参与开发
 
-本项目公开、共同开发。上手方式与代码边界约定见 [CONTRIBUTING.md](CONTRIBUTING.md),任务在 [Issues](../../issues) 中认领。
+本项目公开、共同开发。上手方式与代码边界约定见 [CONTRIBUTING.md](CONTRIBUTING.md),任务在 [Issues](https://github.com/bmw8689/dchat/issues) 中认领。
+
+## 支持项目
+
+dchat 由个人独立维护,服务器、域名和开发时间都是真金白银。如果这个项目对你有帮助,欢迎微信扫码打赏,金额随意:
+
+<img src="apps/web/assets/wechat-qr.png" width="220" alt="微信收款码">
+
+也可以直接来 [GitHub Profile](https://github.com/bmw8689) 主页查看,同样有打赏入口。感谢支持!
 
 ## 许可证
 
